@@ -1,0 +1,146 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 207 65% 16%;
+
+    --card: 210 60% 97%;
+    --card-foreground: 207 65% 16%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 207 65% 16%;
+
+    --primary: 209 70% 35%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 55% 93%;
+    --secondary-foreground: 209 70% 35%;
+
+    --muted: 210 55% 93%;
+    --muted-foreground: 207 38% 37%;
+
+    --accent: 209 85% 24%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 210 40% 86%;
+    --input: 210 40% 86%;
+    --ring: 209 70% 35%;
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 210 60% 97%;
+    --sidebar-foreground: 207 65% 16%;
+    --sidebar-primary: 209 70% 35%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 55% 93%;
+    --sidebar-accent-foreground: 207 65% 16%;
+    --sidebar-border: 210 40% 86%;
+    --sidebar-ring: 209 70% 35%;
+
+    /* Custom tokens */
+    --panel: 210 60% 94%;
+    --hero-gradient: linear-gradient(135deg, hsl(209, 70%, 35%) 0%, hsl(209, 85%, 24%) 100%);
+    --text-secondary: 207 38% 37%;
+    --gold: 45 93% 47%;
+    --gold-foreground: 45 93% 12%;
+    --emerald: 152 69% 41%;
+  }
+
+  .dark {
+    --background: 207 65% 16%;
+    --foreground: 210 40% 98%;
+    --card: 209 85% 24%;
+    --card-foreground: 210 40% 98%;
+    --popover: 209 85% 24%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 210 55% 93%;
+    --primary-foreground: 209 85% 24%;
+    --secondary: 209 70% 35%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 209 70% 35%;
+    --muted-foreground: 210 40% 70%;
+    --accent: 210 55% 93%;
+    --accent-foreground: 209 85% 24%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 209 70% 35%;
+    --input: 209 70% 35%;
+    --ring: 210 55% 93%;
+    --sidebar-background: 209 85% 24%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 210 55% 93%;
+    --sidebar-primary-foreground: 209 85% 24%;
+    --sidebar-accent: 209 70% 35%;
+    --sidebar-accent-foreground: 210 40% 98%;
+    --sidebar-border: 209 70% 35%;
+    --sidebar-ring: 210 55% 93%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Landing page animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px hsl(var(--primary) / 0.3); }
+  50% { box-shadow: 0 0 40px hsl(var(--primary) / 0.6); }
+}
+@keyframes count-up {
+  0% { opacity: 0; transform: scale(0.5); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-shimmer {
+  background-size: 200% auto;
+  animation: shimmer 3s linear infinite;
+}
+.animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+.animate-count-up { animation: count-up 0.6s ease-out forwards; }
+
+.stagger-1 { animation-delay: 0.1s; opacity: 0; }
+.stagger-2 { animation-delay: 0.2s; opacity: 0; }
+.stagger-3 { animation-delay: 0.3s; opacity: 0; }
+.stagger-4 { animation-delay: 0.4s; opacity: 0; }
+.stagger-5 { animation-delay: 0.5s; opacity: 0; }
+
+/* Gradient text utility */
+.gradient-text {
+  background: linear-gradient(135deg, hsl(45, 93%, 47%), hsl(45, 93%, 60%));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Glass card */
+.glass-card {
+  background: hsl(var(--background) / 0.6);
+  backdrop-filter: blur(12px);
+  border: 1px solid hsl(var(--border) / 0.5);
+}

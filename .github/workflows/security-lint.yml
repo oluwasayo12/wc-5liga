@@ -1,0 +1,131 @@
+name: Security Lint
+
+# IMPORTANT: This workflow is intentionally NOT filtered by `paths:` on
+# pull_request. GitHub's "required status checks" branch-protection rule
+# only blocks a merge when a check with the matching name actually reports
+# a result. A path-filtered workflow is *skipped* (no result reported) on
+# PRs that don't touch the filtered paths, which can let merges through
+# under some configurations and confuses the required-checks UI.
+#
+# Instead, the job always runs on every PR and on pushes to `main`, and
+# exits 0 quickly when no Supabase migrations were changed. That guarantees
+# a single status check named "Lint Supabase migrations" is reported on
+# every PR — which is what you mark "Required" in branch protection.
+#
+# To enforce: Repo Settings → Branches → Branch protection rules → main →
+# Require status checks to pass → add "Lint Supabase migrations".
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Re-scan the entire migration history weekly so dormant issues that
+  # predate a rule are surfaced even when nobody is touching migrations.
+  schedule:
+    - cron: "0 6 * * 1"  # Mondays 06:00 UTC
+  # Manual trigger for ad-hoc full-history scans.
+  workflow_dispatch:
+
+jobs:
+  migrations:
+    name: Lint Supabase migrations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Need history so we can diff against the PR base / previous commit
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Determine diff base
+        id: base
+        run: |
+          if [ -n "${{ github.event.pull_request.base.sha }}" ]; then
+            echo "sha=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            # Push event: diff against the previous commit
+            echo "sha=${{ github.event.before }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check for changed migrations
+        id: changed
+        run: |
+          BASE="${{ steps.base.outputs.sha }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE="$(git rev-parse HEAD~1 2>/dev/null || echo '')"
+          fi
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+          if [ -z "$BASE" ]; then
+            echo "count=0" >> "$GITHUB_OUTPUT"
+            echo "security-lint: no diff base available; skipping."
+            exit 0
+          fi
+          # Lint script itself or workflow changing also forces a full re-scan.
+          CHANGED=$(git diff --name-only --diff-filter=AM "$BASE" -- \
+            'supabase/migrations/**' \
+            'scripts/security-lint-migrations.mjs' \
+            'scripts/security-lint.config.json' \
+            '.github/workflows/security-lint.yml' || true)
+          if [ -z "$CHANGED" ]; then
+            echo "count=0" >> "$GITHUB_OUTPUT"
+            echo "security-lint: no migration or lint-config changes in this PR — passing."
+          else
+            echo "count=1" >> "$GITHUB_OUTPUT"
+            echo "Changed files:"
+            echo "$CHANGED" | sed 's/^/  • /'
+          fi
+
+      - name: Run security lint on changed migrations
+        if: steps.changed.outputs.count == '1'
+        run: |
+          BASE="${{ steps.changed.outputs.base }}"
+          # CI only fails on error-level findings. Warnings are printed for
+          # visibility but do not block the build.
+          node scripts/security-lint-migrations.mjs --since="$BASE" --fail-on=error
+
+  full-history:
+    # Re-lint every migration in the repo, not just the diff. Runs:
+    #   • on schedule + manual dispatch (catches old migrations against new rules)
+    #   • on every PR/push that changes the lint script or its config — a rule
+    #     update could regress migrations that aren't in the PR diff, so we
+    #     re-scan the whole history before letting it merge.
+    name: Lint all Supabase migrations (full history)
+    runs-on: ubuntu-latest
+    if: |
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      contains(toJSON(github.event.commits.*.modified), 'scripts/security-lint-migrations.mjs') ||
+      contains(toJSON(github.event.commits.*.modified), 'scripts/security-lint.config.json') ||
+      github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Decide whether to run full scan on this PR
+        id: gate
+        run: |
+          # On schedule / dispatch / push always run.
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "run=1" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # On PRs, only run when the lint script or its config changed.
+          BASE="${{ github.event.pull_request.base.sha }}"
+          git fetch --no-tags --depth=1 origin "$BASE" 2>/dev/null || true
+          CHANGED=$(git diff --name-only "$BASE" -- \
+            'scripts/security-lint-migrations.mjs' \
+            'scripts/security-lint.config.json' || true)
+          if [ -n "$CHANGED" ]; then
+            echo "run=1" >> "$GITHUB_OUTPUT"
+            echo "Lint rules changed — running full-history scan."
+          else
+            echo "run=0" >> "$GITHUB_OUTPUT"
+            echo "Lint rules unchanged on this PR — skipping full scan."
+          fi
+
+      - name: Lint all migrations
+        if: steps.gate.outputs.run == '1'
+        run: node scripts/security-lint-migrations.mjs --fail-on=error

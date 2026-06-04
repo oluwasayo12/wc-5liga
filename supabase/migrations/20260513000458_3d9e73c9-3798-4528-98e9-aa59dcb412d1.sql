@@ -1,0 +1,26 @@
+
+REVOKE EXECUTE ON FUNCTION public.set_updated_at() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.protect_wallet_balance() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.protect_agent_protected_fields() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.get_protected_profile_fields(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.deduct_entry_fee(uuid, numeric) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.enqueue_email(text, jsonb) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.delete_email(text, bigint) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.read_email_batch(text, integer, integer) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.move_to_dlq(text, text, bigint, jsonb) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.agent_topup_wallet(uuid, numeric, text, text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.agent_activate_device(uuid, text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.agent_renew_device(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.admin_force_end_device_session(uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.terminal_create_session(uuid, uuid, uuid, text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.terminal_heartbeat(text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.terminal_set_locked(text, boolean) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.terminal_unlock_with_pin(text, text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.terminal_end_session(text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.terminal_set_pin(uuid, text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.terminal_submit_ticket(text, uuid, text, uuid[]) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.terminal_session_for_token(text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.terminal_start_customer_session(text, integer, uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.terminal_end_customer_session(text, uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.terminal_verify(text, text, text, text) FROM PUBLIC;

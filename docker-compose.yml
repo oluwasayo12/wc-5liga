@@ -1,0 +1,41 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_SUPABASE_PROJECT_ID: ${VITE_SUPABASE_PROJECT_ID}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY}
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+    ports:
+      - "8080:8080"
+
+  pipeline:
+    profiles:
+      - pipeline
+    build:
+      context: ./pipeline
+      dockerfile: Dockerfile
+    environment:
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY:-}
+      API_FOOTBALL_KEY: ${API_FOOTBALL_KEY:-}
+      API_FOOTBALL_HOST: ${API_FOOTBALL_HOST:-v3.football.api-sports.io}
+      EPL_COMPETITION_ID: ${EPL_COMPETITION_ID:-39}
+      LALIGA_COMPETITION_ID: ${LALIGA_COMPETITION_ID:-140}
+      CURRENT_SEASON: ${CURRENT_SEASON:-2025}
+      LIVE_POLL_INTERVAL_MINS: ${LIVE_POLL_INTERVAL_MINS:-5}
+      POST_MATCH_INTERVAL_MINS: ${POST_MATCH_INTERVAL_MINS:-10}
+      PRE_MATCH_INTERVAL_MINS: ${PRE_MATCH_INTERVAL_MINS:-30}
+      SCHEDULE_SYNC_CRON: ${SCHEDULE_SYNC_CRON:-0 6 * * *}
+      GAMEWEEK_FINAL_CRON: ${GAMEWEEK_FINAL_CRON:-0 3 * * *}
+      SCRAPER_USER_AGENT: ${SCRAPER_USER_AGENT:-Mozilla/5.0 (compatible; 5LigaPipeline/0.1; +https://5liga.app)}
+      SCRAPER_TIMEOUT_MS: ${SCRAPER_TIMEOUT_MS:-30000}
+      ENABLE_FBREF: ${ENABLE_FBREF:-true}
+      ENABLE_SOFASCORE: ${ENABLE_SOFASCORE:-true}
+      ENABLE_WHOSCORED: ${ENABLE_WHOSCORED:-true}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      NODE_ENV: ${NODE_ENV:-production}
+      USE_OPTA: ${USE_OPTA:-false}
+      OPTA_FEED_DIR: ${OPTA_FEED_DIR:-./opta-feeds}
+      OPTA_POLL_INTERVAL_MS: ${OPTA_POLL_INTERVAL_MS:-60000}

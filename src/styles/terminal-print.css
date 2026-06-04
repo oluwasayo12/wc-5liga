@@ -1,0 +1,24 @@
+/* ==== Terminal print styles — thermal receipt (58/80mm) ==== */
+@media print {
+  body * { visibility: hidden !important; }
+  #terminal-receipt, #terminal-receipt * { visibility: visible !important; }
+  #terminal-receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm;
+    padding: 4mm 4mm 8mm;
+    font-family: "Courier New", ui-monospace, monospace;
+    color: #000;
+    background: #fff;
+    font-size: 11pt;
+    line-height: 1.35;
+  }
+  #terminal-receipt .r-rule { border-top: 1px dashed #000; margin: 6px 0; }
+  #terminal-receipt .r-center { text-align: center; }
+  #terminal-receipt .r-bold { font-weight: 700; }
+  #terminal-receipt .r-row { display: grid; grid-template-columns: 36px 1fr auto; gap: 6px; }
+  #terminal-receipt .r-title { font-size: 16pt; letter-spacing: 2px; }
+  #terminal-receipt .r-small { font-size: 9pt; }
+  @page { margin: 0; size: 80mm auto; }
+}

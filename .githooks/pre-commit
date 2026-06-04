@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# 5Liga pre-commit hook.
+# Runs security-lint on staged Supabase migrations so we never commit a new
+# migration that reintroduces a SECURITY DEFINER / RLS misconfiguration.
+#
+# Installed automatically by `npm install` via the `prepare` script,
+# which sets `git config core.hooksPath .githooks`.
+set -e
+
+# Only the files staged for this commit, filtered to migrations.
+STAGED=$(git diff --cached --name-only --diff-filter=AM | grep -E '^supabase/migrations/.*\.sql$' || true)
+
+if [ -z "$STAGED" ]; then
+  exit 0
+fi
+
+echo "🔒 security-lint: checking staged migrations..."
+echo "$STAGED" | sed 's/^/   • /'
+
+# Lint only the staged files. We pass them through a temporary --files flag
+# by re-using the existing --since machinery: diff against HEAD so the script
+# picks up exactly the staged-vs-committed delta.
+SINCE_ARG="--since=HEAD"
+if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
+  SINCE_ARG=""
+fi
+
+if ! node scripts/security-lint-migrations.mjs $SINCE_ARG; then
+  echo ""
+  echo "❌ Commit blocked: security-lint found issues in staged migrations."
+  echo "   Fix the findings above, or run with --no-verify to bypass (not recommended)."
+  exit 1
+fi
+
+echo "✅ security-lint passed."

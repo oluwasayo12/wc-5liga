@@ -1,0 +1,54 @@
+{
+  "_doc": "Allowlists for scripts/security-lint-migrations.mjs. See README.md → 'Security lint for Supabase migrations'. Treat changes as security-sensitive and require a second reviewer.",
+
+  "definerAllowlist": [
+    "claim_agent_account",
+    "agent_update_device",
+    "has_role",
+    "handle_new_user",
+    "protect_wallet_balance",
+    "deduct_entry_fee",
+    "get_protected_profile_fields",
+    "protect_agent_protected_fields",
+    "terminal_set_pin",
+    "terminal_verify",
+    "terminal_create_session",
+    "terminal_heartbeat",
+    "terminal_set_locked",
+    "terminal_unlock_with_pin",
+    "terminal_end_session",
+    "terminal_session_for_token",
+    "terminal_start_customer_session",
+    "terminal_submit_ticket",
+    "terminal_end_customer_session",
+    "admin_force_end_device_session"
+  ],
+
+  "sensitiveColumns": [
+    "session_token",
+    "pin_hash",
+    "pin_salt",
+    "fingerprint_hash",
+    "wallet_balance"
+  ],
+
+  "publicReadTables": [
+    "matches"
+  ],
+
+  "serviceRoleOnlyTables": [
+    "audit_logs",
+    "pipeline_runs",
+    "raw_player_stats",
+    "normalisation_log",
+    "data_conflicts",
+    "unmatched_players",
+    "email_send_log",
+    "email_send_state",
+    "email_unsubscribe_tokens",
+    "suppressed_emails",
+    "agent_wallet_transactions",
+    "wallet_transactions",
+    "api_usage_daily"
+  ]
+}
