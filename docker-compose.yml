@@ -8,7 +8,7 @@ services:
         VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY}
         VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
     ports:
-      - "8080:8080"
+      - "7800:7800"
 
   pipeline:
     profiles:
